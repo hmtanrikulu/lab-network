@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <!-- GitHub Pages özel HTTP başlığı veremez; nginx.conf'taki CSP'nin karşılığı -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Lab Network</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%233730A3%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="empty">
+    <header id="top">
+      <button id="sidebar-toggle" class="icon" title="Show/hide labs and filters" aria-label="Show/hide labs and filters" aria-controls="side">☰</button>
+      <h1>Lab Network</h1>
+      <span id="beta" class="beta" title="Data was collected automatically from lab pages, the Wayback Machine and LinkedIn; records may be wrong or incomplete.">Beta<span class="beta-long"> · automatically collected data, may contain errors</span></span>
+      <button id="btn-labs" class="btn">Labs</button>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search people, faculty or labs…" autocomplete="off" aria-label="Search">
+        <div id="search-res" hidden></div>
+      </div>
+      <div id="meta" class="muted small"></div>
+    </header>
+
+    <div id="side-backdrop" aria-hidden="true"></div>
+    <aside id="side" aria-label="Labs and filters">
+      <div class="side-mobile-head"><span>Labs &amp; filters</span><button id="side-close" class="btn small">Done</button></div>
+      <section class="side-sec">
+        <div class="sec-h"><h2>Labs</h2><span id="sel-count" class="muted small"></span><button id="lab-only" class="link small" title="Clear selection">clear</button></div>
+        <input id="lab-q" type="search" placeholder="Search labs…" aria-label="Search labs">
+        <div id="lab-list" class="lablist compact"></div>
+      </section>
+      <section class="side-sec" id="filters">
+        <div class="sec-h"><h2>Filters</h2><button id="f-reset" class="link small" disabled>reset</button></div>
+        <div class="fgroup"><h3>Year (active in lab)</h3>
+          <div class="yrow"><select id="f-y0" aria-label="Start year"></select><span>–</span><select id="f-y1" aria-label="End year"></select></div>
+          <label class="chk"><input type="checkbox" id="f-unk"><span>also show people with unknown years</span></label>
+        </div>
+        <div class="fgroup"><h3>Role</h3><div id="f-roles" class="chks"></div></div>
+        <div class="fgroup"><h3>Status</h3><div id="f-status" class="chks"></div></div>
+        <div class="fgroup"><h3>Turkey signal</h3><div id="f-tr" class="chks"></div>
+          <div class="muted small">Unmarked: no signal was found or the profile was not reviewed; it does not mean the person is not Turkish.</div></div>
+        <div class="fgroup"><h3>Founder</h3>
+          <div class="chks">
+            <label class="chk"><input type="radio" name="f-fo" value="all" checked><span>all</span></label>
+            <label class="chk"><input type="radio" name="f-fo" value="yes"><span>founders only</span></label>
+            <label class="chk"><input type="radio" name="f-fo" value="no"><span>non-founders</span></label>
+          </div>
+        </div>
+        <div class="fgroup"><h3>Bridges</h3>
+          <label class="chk"><input type="checkbox" id="f-bridge"><span>only people/faculty shared by selected labs</span></label>
+          <div id="bridge-hint" class="muted small"></div>
+        </div>
+      </section>
+      <section class="side-sec"><h2>Legend</h2><div id="legend" class="legend"></div></section>
+    </aside>
+
+    <main id="main" data-layout="both">
+      <div id="graph-wrap">
+        <div id="graph" aria-label="Lab network graph"></div>
+        <div id="graph-bar">
+          <div id="status"></div>
+          <div class="seg">
+            <button data-layout="graph" title="Graph only">Graph</button>
+            <button data-layout="both" class="on" title="Graph + table">Both</button>
+            <button data-layout="table" title="Table only">Table</button>
+          </div>
+          <button id="btn-fit" class="btn small" title="Fit visible nodes">Fit</button>
+        </div>
+        <aside id="panel" hidden>
+          <button id="panel-close" class="icon" aria-label="Close panel" title="Close (Esc)">✕</button>
+          <div id="panel-body"></div>
+        </aside>
+      </div>
+      <div id="split" role="separator" aria-orientation="horizontal" title="Drag to resize"></div>
+      <div id="table-wrap">
+        <div class="t-bar"><h2>People</h2><span id="t-count" class="muted small"></span>
+          <span class="muted small t-hint">Click a row to focus it in the graph.</span></div>
+        <div id="table"></div>
+      </div>
+    </main>
+
+    <div id="landing" hidden>
+      <div class="landing-card" role="dialog" aria-modal="true" aria-labelledby="landing-h">
+        <div class="landing-head">
+          <div>
+            <h2 id="landing-h">Select labs</h2>
+            <p class="muted">Click a lab name, or tick several and open them together; people and faculty shared by the labs appear as bridges.</p>
+          </div>
+          <button id="landing-close" class="icon" aria-label="Close">✕</button>
+        </div>
+        <input id="landing-q" type="search" placeholder="Search by lab, school or short name…" aria-label="Search labs">
+        <div id="landing-list" class="lablist"></div>
+        <div class="landing-foot">
+          <span class="muted small">Counts: people · ★ founders · Turkey signal (strong + moderate)</span>
+          <button id="landing-all" class="link small">select all</button>
+          <button id="landing-open" class="btn primary" disabled>Open</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
